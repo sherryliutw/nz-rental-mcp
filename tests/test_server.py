@@ -25,10 +25,22 @@ async def test_get_rent_trend_requires_area():
     assert "area" in tool.input_schema.get("required", [])
 
 
-async def test_get_rent_trend_returns_fake_data_marked_as_fake():
+async def test_get_rent_trend_time_window_is_optional():
+    tool = (await list_tools())["get_rent_trend"]
+    assert tool.input_schema.get("required") == ["area"]
+    assert {"from_month", "to_month"} <= tool.input_schema["properties"].keys()
+
+
+async def test_get_rent_trend_returns_real_figures():
     async with Client(mcp) as client:
         result = await client.call_tool("get_rent_trend", {"area": "Wellington City"})
     assert not result.is_error
     text = result.content[0].text
-    assert "Wellington City" in text
-    assert "FAKE DATA" in text
+    assert "September 2026: $550" in text
+    assert "FAKE" not in text
+
+
+async def test_description_says_not_to_substitute_council_data_for_a_suburb():
+    description = (await list_tools())["get_rent_trend"].description.lower()
+    assert "suburb" in description
+    assert "do not answer with the council" in description
