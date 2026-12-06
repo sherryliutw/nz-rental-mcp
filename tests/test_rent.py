@@ -35,9 +35,10 @@ def test_default_trend_compares_latest_month_with_same_month_in_previous_3_years
 
 def test_custom_window_lists_each_month_from_start_to_end(rent_data):
     text = rent.rent_trend(rent_data, "Wellington City", "2026-04", "2026-09")
-    months = ["April 2026", "May 2026", "June 2026", "July 2026", "August 2026", "September 2026"]
-    positions = [text.index(month) for month in months]
-    assert positions == sorted(positions)
+    listed = [line.split(":")[0] for line in text.splitlines() if line.startswith("- ")]
+    assert listed == [
+        "- April 2026", "- May 2026", "- June 2026", "- July 2026", "- August 2026", "- September 2026",
+    ]
     assert "September 2025" not in text
 
 
