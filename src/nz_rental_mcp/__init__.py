@@ -1,2 +1,5 @@
+from nz_rental_mcp.server import mcp
+
+
 def main() -> None:
-    print("Hello from nz-rental-mcp!")
+    mcp.run()
