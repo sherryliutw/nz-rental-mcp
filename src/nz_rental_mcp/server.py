@@ -11,6 +11,9 @@ def get_rent_trend(area: str, from_month: str | None = None, to_month: str | Non
 
     area: official council area name, one of Wellington City, Lower Hutt City, Upper Hutt City,
     Porirua City, Kapiti Coast District, Masterton District, Carterton District, South Wairarapa District.
+    Data exists only at council-area level. If the user asks about a suburb (e.g. Thorndon, Karori),
+    tell them only council-area data is available. Do not answer with the council's figures
+    unless the user then asks for them.
 
     Without from_month: compares the latest month (or to_month) with the same month in each of
     the previous 3 years. Use this when the user has not asked for a specific period.

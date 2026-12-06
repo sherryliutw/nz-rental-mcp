@@ -53,7 +53,7 @@ def _label(month):
 
 def rent_trend(data, area, from_month=None, to_month=None):
     if area not in WELLINGTON_REGION:
-        return "This tool only covers the Wellington region."
+        return "This tool only has council-area data for the Wellington region, not suburbs or other regions."
     for month in (from_month, to_month):
         if month is not None and not MONTH_FORMAT.fullmatch(month):
             return f"Invalid month '{month}'. Please use the format YYYY-MM, for example 2026-09."
