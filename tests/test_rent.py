@@ -74,13 +74,19 @@ def test_window_older_than_20_years_says_only_last_20_years_available(rent_data)
 
 def test_unknown_area_says_only_wellington_region_is_covered(rent_data):
     text = rent.rent_trend(rent_data, "Narnia")
-    assert "only covers the Wellington region" in text
+    assert "only has council-area data for the Wellington region" in text
 
 
 def test_area_outside_wellington_region_says_only_wellington_region_is_covered(rent_data):
     text = rent.rent_trend(rent_data, "Auckland")
-    assert "only covers the Wellington region" in text
+    assert "only has council-area data for the Wellington region" in text
     assert "$640" not in text
+
+
+def test_suburb_says_only_council_area_data_is_available(rent_data):
+    text = rent.rent_trend(rent_data, "Thorndon")
+    assert "only has council-area data for the Wellington region" in text
+    assert "$" not in text
 
 
 def test_data_is_downloaded_only_on_first_call(downloads):
