@@ -2,7 +2,7 @@ import io
 
 import pytest
 
-from nz_rental_mcp import rent
+from nz_rental_mcp import rent, schools
 
 # A tiny slice of the real monthly TLA file, so tests never touch the network.
 # Porirua has no row for September 2024 on purpose (a missing month).
@@ -41,4 +41,38 @@ def downloads(monkeypatch):
 
     monkeypatch.setattr(rent, "download", fake_download)
     rent.get_data.cache_clear()
+    return calls
+
+
+# A tiny slice of the real schools directory.
+# St Teresa's has no suburb and no roll on purpose; two rows must always be left out
+# (a correspondence school and a proposed school), and one school is outside the region.
+SAMPLE_SCHOOLS_CSV = """School_Id,Org_Name,Add1_Suburb,Territorial_Authority,Regional_Council,Statistical_Area_2_Description,Org_Type,Authority,CoEd_Status,Enrolment_Scheme,Total,European,Māori,Pacific,Asian,MELAA,Other,International,Status
+3040,Thorndon School,Thorndon,Wellington City,Wellington Region,Thorndon South,Full Primary,State,Co-Educational,Yes,200,120,20,10,40,6,2,2,Open
+272,Wellington Girls' College,Thorndon,Wellington City,Wellington Region,Thorndon South,Secondary (Year 9-15),State,Girls School,Yes,1416,800,150,100,300,40,10,16,Open
+498,Te Aho o Te Kura Pounamu,Thorndon,Wellington City,Wellington Region,Thorndon South,Correspondence School,State,Co-Educational,No,9129,5000,2000,1000,800,100,100,129,Open
+2874,Karori Normal School,Karori,Wellington City,Wellington Region,Karori East,Full Primary,State,Co-Educational,Yes,621,400,40,20,140,10,6,5,Open
+3024,St Teresa's School (Karori),,Wellington City,Wellington Region,Karori South,Full Primary,State : Integrated,Co-Educational,No,,,,,,,,,Open
+2700,Porirua East School,Cannons Creek,Porirua City,Wellington Region,Cannons Creek East,Contributing,State,Co-Educational,No,150,10,50,80,5,2,1,2,Open
+9999,New Porirua School,Aotea,Porirua City,Wellington Region,Aotea,Full Primary,State,Co-Educational,No,,,,,,,,,Proposed
+544,Al-Madinah School,Mangere,Auckland,Auckland Region,Mangere Central,Composite,State : Integrated,Co-Educational,No,500,0,0,100,300,90,10,0,Open
+"""
+
+
+@pytest.fixture
+def school_data():
+    return schools.load_schools_csv(io.StringIO(SAMPLE_SCHOOLS_CSV))
+
+
+@pytest.fixture(autouse=True)
+def school_downloads(monkeypatch):
+    """Replace the real schools download with the sample data and record each call."""
+    calls = []
+
+    def fake_download():
+        calls.append(1)
+        return schools.load_schools_csv(io.StringIO(SAMPLE_SCHOOLS_CSV))
+
+    monkeypatch.setattr(schools, "download", fake_download)
+    schools.get_data.cache_clear()
     return calls

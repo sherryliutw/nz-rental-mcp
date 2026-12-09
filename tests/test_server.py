@@ -44,3 +44,13 @@ async def test_description_says_not_to_substitute_council_data_for_a_suburb():
     description = (await list_tools())["get_rent_trend"].description.lower()
     assert "suburb" in description
     assert "do not answer with the council" in description
+
+
+async def test_tools_list_includes_find_schools():
+    assert "find_schools" in await list_tools()
+
+
+async def test_find_schools_level_is_optional():
+    tool = (await list_tools())["find_schools"]
+    assert tool.input_schema.get("required") == ["place"]
+    assert "level" in tool.input_schema["properties"]
