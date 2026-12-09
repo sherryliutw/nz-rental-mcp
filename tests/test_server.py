@@ -66,3 +66,9 @@ async def test_missing_rent_file_explains_where_to_download_it(monkeypatch, tmp_
     assert "tenancy.govt.nz" in text
     assert "By territorial authority" in text
     assert str(tmp_path / "empty") in text
+
+
+async def test_server_instructions_say_not_to_offer_further_help():
+    async with Client(mcp) as client:
+        instructions = client.instructions or ""
+    assert "do not end your answer by offering" in instructions.lower()
