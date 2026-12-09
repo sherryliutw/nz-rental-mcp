@@ -29,9 +29,9 @@ def get_rent_trend(area: str, from_month: str | None = None, to_month: str | Non
 def find_schools(
     place: str, level: Literal["primary", "intermediate", "secondary"] | None = None
 ) -> str:
-    """List ordinary schools in the Wellington region, with objective facts only:
+    """List ordinary schools in the Wellington region, with:
     school type, state/state-integrated/private, co-ed or single-sex, roll, enrolment zone,
-    ethnic mix and a link to the school's ERO review. It does not rank schools.
+    ethnic mix and a link to the school's ERO review.
 
     place: a suburb (e.g. Thorndon, Karori), a Stats NZ SA2 area name, or a council area
     (e.g. Porirua City). Partial suburb names match.

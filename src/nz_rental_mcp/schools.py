@@ -90,8 +90,8 @@ def find_schools(data, place, level=None):
     lines = [f"Schools matching '{place}' in the Wellington region ({len(found)} found):"]
     lines += [_describe(school) for _, school in found.sort_values("Org_Name").iterrows()]
     lines.append(
-        "Source: Ministry of Education school directory. These are facts, not a quality ranking; "
-        "see each school's ERO report for its review. Ethnic group percentages can add up to more "
+        "Source: Ministry of Education school directory. Each school's ERO report has its review. "
+        "Ethnic group percentages can add up to more "
         "than 100% because a student can identify with more than one group."
     )
     return "\n".join(lines)
