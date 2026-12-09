@@ -92,3 +92,9 @@ def test_schools_data_is_downloaded_only_on_first_call(school_downloads):
     schools.get_data()
     schools.get_data()
     assert len(school_downloads) == 1
+
+
+def test_no_schools_at_level_says_none_at_that_level(school_data):
+    text = schools.find_schools(school_data, "Karori", "secondary")
+    assert "no secondary schools" in text
+    assert "only covers the Wellington region" not in text
