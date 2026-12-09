@@ -2,7 +2,7 @@ import io
 
 import pytest
 
-from nz_rental_mcp import rent, schools
+from nz_rental_mcp import housing, rent, schools
 
 # A tiny slice of the real monthly TLA file, so tests never touch the network.
 # Porirua has no row for September 2024 on purpose (a missing month).
@@ -79,4 +79,38 @@ def school_downloads(monkeypatch):
 
     monkeypatch.setattr(schools, "download", fake_download)
     schools.get_data.cache_clear()
+    return calls
+
+
+# A tiny slice of HUD Local Housing Statistics (long format: one value per row).
+# Porirua has no June 2019 row on purpose (a missing quarter).
+SAMPLE_HOUSING_CSV = """Group_ID,Group_Type,Group_Name,date,year,series,value,prefix,ethnicity,theme
+47,TA,Wellington City,2014-06-30,2014,Rent affordability index,1.0574,index,,Affordability
+47,TA,Wellington City,2019-06-30,2019,Rent affordability index,1.0143,index,,Affordability
+47,TA,Wellington City,2023-06-30,2023,Rent affordability index,1.1352,index,,Affordability
+47,TA,Wellington City,2024-06-30,2024,Rent affordability index,1.1655,index,,Affordability
+47,TA,Wellington City,2024-06-30,2024,Rent affordability index annual change,0.0303,index,,Affordability
+44,TA,Porirua City,2014-06-30,2014,Rent affordability index,1.0673,index,,Affordability
+44,TA,Porirua City,2023-06-30,2023,Rent affordability index,0.9608,index,,Affordability
+44,TA,Porirua City,2024-06-30,2024,Rent affordability index,0.9809,index,,Affordability
+76,TA,Auckland,2024-06-30,2024,Rent affordability index,1.2000,index,,Affordability
+"""
+
+
+@pytest.fixture
+def housing_data():
+    return housing.load_housing_csv(io.StringIO(SAMPLE_HOUSING_CSV))
+
+
+@pytest.fixture(autouse=True)
+def housing_downloads(monkeypatch):
+    """Replace the real HUD download with the sample data and record each call."""
+    calls = []
+
+    def fake_download():
+        calls.append(1)
+        return housing.load_housing_csv(io.StringIO(SAMPLE_HOUSING_CSV))
+
+    monkeypatch.setattr(housing, "download", fake_download)
+    housing.get_data.cache_clear()
     return calls

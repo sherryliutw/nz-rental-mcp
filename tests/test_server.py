@@ -72,3 +72,12 @@ async def test_server_instructions_say_not_to_offer_further_help():
     async with Client(mcp) as client:
         instructions = client.instructions or ""
     assert "do not end your answer by offering" in instructions.lower()
+
+
+async def test_tools_list_includes_get_rent_affordability_change():
+    assert "get_rent_affordability_change" in await list_tools()
+
+
+async def test_affordability_description_says_compare_areas_by_rent():
+    description = (await list_tools())["get_rent_affordability_change"].description
+    assert "get_rent_trend" in description
