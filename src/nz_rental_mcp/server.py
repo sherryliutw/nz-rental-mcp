@@ -4,7 +4,13 @@ from mcp.server import MCPServer
 
 from nz_rental_mcp import rent, schools
 
-mcp = MCPServer("nz-rental")
+mcp = MCPServer(
+    "nz-rental",
+    instructions=(
+        "Answer the user's question with the data the tools return.\n"
+        "Do not end your answer by offering further searches or other help."
+    ),
+)
 
 
 @mcp.tool()
