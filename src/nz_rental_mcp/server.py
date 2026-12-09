@@ -1,6 +1,8 @@
+from typing import Literal
+
 from mcp.server import MCPServer
 
-from nz_rental_mcp import rent
+from nz_rental_mcp import rent, schools
 
 mcp = MCPServer("nz-rental")
 
@@ -21,3 +23,18 @@ def get_rent_trend(area: str, from_month: str | None = None, to_month: str | Non
     Months use the format YYYY-MM. Only the last 20 years of data are available.
     """
     return rent.rent_trend(rent.get_data(), area, from_month, to_month)
+
+
+@mcp.tool()
+def find_schools(
+    place: str, level: Literal["primary", "intermediate", "secondary"] | None = None
+) -> str:
+    """List ordinary schools in the Wellington region, with objective facts only:
+    school type, state/state-integrated/private, co-ed or single-sex, roll, enrolment zone,
+    ethnic mix and a link to the school's ERO review. It does not rank schools.
+
+    place: a suburb (e.g. Thorndon, Karori), a Stats NZ SA2 area name, or a council area
+    (e.g. Porirua City). Partial suburb names match.
+    level (optional): primary = Years 1-6, intermediate = Years 7-8, secondary = Years 9-13.
+    """
+    return schools.find_schools(schools.get_data(), place, level)
