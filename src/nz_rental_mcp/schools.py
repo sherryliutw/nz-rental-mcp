@@ -1,10 +1,10 @@
 import json
+import urllib.request
 from functools import cache
 
 import pandas as pd
 
-from nz_rental_mcp.rent import _open
-
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; nz-rental-mcp)"}
 CATALOGUE_URL = (
     "https://catalogue.data.govt.nz/api/3/action/package_show?id=directory-of-educational-institutions"
 )
@@ -35,6 +35,10 @@ def find_schools_csv_link(catalogue):
 
 def load_schools_csv(source):
     return pd.read_csv(source, dtype=str, encoding="utf-8-sig", keep_default_na=False, usecols=COLUMNS)
+
+
+def _open(url):
+    return urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=60)
 
 
 def download():

@@ -22,7 +22,11 @@ def get_rent_trend(area: str, from_month: str | None = None, to_month: str | Non
     With from_month: lists every month from from_month to to_month (default: the latest month).
     Months use the format YYYY-MM. Only the last 20 years of data are available.
     """
-    return rent.rent_trend(rent.get_data(), area, from_month, to_month)
+    try:
+        data = rent.get_data()
+    except FileNotFoundError as error:
+        return str(error)
+    return rent.rent_trend(data, area, from_month, to_month)
 
 
 @mcp.tool()

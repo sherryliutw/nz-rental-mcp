@@ -1,13 +1,14 @@
 import re
-import urllib.request
+from datetime import datetime
 from functools import cache
 from pathlib import Path
 
 import pandas as pd
 
-DOWNLOAD_PAGE = "https://www.tenancy.govt.nz/about-tenancy-services/data-and-statistics/rental-bond-data/"
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; nz-rental-mcp)"}
+# The download page blocks programs, so a person downloads the file and puts it in DATA_DIR.
+DOWNLOAD_PAGE = "https://www.tenancy.govt.nz/about-tenancy-services/data-and-statistics/rental-bond-data/"
+FILE_NAME = re.compile(r"detailed-monthly-tla-tenancy-([a-z]+)-(\d{4})\.csv")
 WELLINGTON_REGION = {
     "Wellington City",
     "Lower Hutt City",
@@ -22,11 +23,6 @@ MAX_YEARS = 20
 MONTH_FORMAT = re.compile(r"\d{4}-(0[1-9]|1[0-2])")
 
 
-def find_latest_csv_link(html):
-    # The file name changes every month, so read the link from the download page.
-    return re.search(r'href="([^"]*detailed-monthly-tla-tenancy[^"]*\.csv[^"]*)"', html).group(1)
-
-
 def load_rent_csv(source):
     return pd.read_csv(
         source,
@@ -35,22 +31,31 @@ def load_rent_csv(source):
     )
 
 
-def _open(url):
-    return urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=60)
-
-
-def download():
-    html = _open(DOWNLOAD_PAGE).read().decode()
-    return load_rent_csv(_open(find_latest_csv_link(html)))
-
-
-@cache  # ponytail: in memory only, re-downloaded after a restart; disk cache comes in step 6
-def get_data():
-    return download()
+def _file_month(path):
+    match = FILE_NAME.fullmatch(path.name)
+    try:
+        return datetime.strptime(f"{match[1]} {match[2]}", "%B %Y") if match else None
+    except ValueError:
+        return None
 
 
 def read_latest_file(folder):
-    raise NotImplementedError
+    # The newest file is the one with the latest month in its name, whatever its download time.
+    dated = [(month, path) for path in Path(folder).glob("*.csv") if (month := _file_month(path))]
+    if not dated:
+        raise FileNotFoundError(
+            f"No rent data file found in {folder}. Download the 'By territorial authority' CSV "
+            f"from {DOWNLOAD_PAGE} and save it in that folder without renaming it."
+        )
+    month, path = max(dated)
+    data = load_rent_csv(path)
+    data.attrs["file_month"] = month.strftime("%B %Y")
+    return data
+
+
+@cache  # ponytail: read once per server start; a new file is picked up after a restart
+def get_data():
+    return read_latest_file(DATA_DIR)
 
 
 def _label(month):
@@ -98,5 +103,8 @@ def rent_trend(data, area, from_month=None, to_month=None):
         lines.append(f"{change}: {(last[0] - first[0]) / first[0] * 100:+.1f}%")
     else:
         lines.append(f"{change}: not available (no data for one of these months)")
-    lines.append("Source: MBIE rental bond data. These are statistics on new bonds lodged, not current listing prices.")
+    lines.append(
+        f"Source: MBIE rental bond data ({data.attrs.get('file_month', 'unknown')} file). "
+        "These are statistics on new bonds lodged, not current listing prices."
+    )
     return "\n".join(lines)
