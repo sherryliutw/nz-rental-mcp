@@ -31,15 +31,19 @@ def rent_data():
 
 
 @pytest.fixture(autouse=True)
-def downloads(monkeypatch):
-    """Replace the real download with the sample data and record each call."""
+def rent_reads(monkeypatch, tmp_path):
+    """Point the rent data folder at a temporary folder holding the sample file,
+    and record each time the file is read."""
+    (tmp_path / "detailed-monthly-tla-tenancy-november-2026.csv").write_text(SAMPLE_CSV)
+    monkeypatch.setattr(rent, "DATA_DIR", tmp_path)
     calls = []
+    real_read = rent.read_latest_file
 
-    def fake_download():
+    def counting_read(folder):
         calls.append(1)
-        return rent.load_rent_csv(io.StringIO(SAMPLE_CSV))
+        return real_read(folder)
 
-    monkeypatch.setattr(rent, "download", fake_download)
+    monkeypatch.setattr(rent, "read_latest_file", counting_read)
     rent.get_data.cache_clear()
     return calls
 

@@ -1,10 +1,12 @@
 import re
 import urllib.request
 from functools import cache
+from pathlib import Path
 
 import pandas as pd
 
 DOWNLOAD_PAGE = "https://www.tenancy.govt.nz/about-tenancy-services/data-and-statistics/rental-bond-data/"
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; nz-rental-mcp)"}
 WELLINGTON_REGION = {
     "Wellington City",
@@ -45,6 +47,10 @@ def download():
 @cache  # ponytail: in memory only, re-downloaded after a restart; disk cache comes in step 6
 def get_data():
     return download()
+
+
+def read_latest_file(folder):
+    raise NotImplementedError
 
 
 def _label(month):
