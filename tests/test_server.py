@@ -1,7 +1,6 @@
 import pytest
 from mcp import Client
 
-from nz_rental_mcp import rent, suburbs
 from nz_rental_mcp.server import mcp
 
 pytestmark = pytest.mark.anyio
@@ -58,7 +57,7 @@ async def test_find_schools_level_is_optional():
 
 
 async def test_missing_rent_file_explains_where_to_download_it(monkeypatch, tmp_path):
-    monkeypatch.setattr(rent, "DATA_DIR", tmp_path / "empty")
+    monkeypatch.setenv("NZ_RENTAL_DATA_DIR", str(tmp_path / "empty"))
     async with Client(mcp) as client:
         result = await client.call_tool("get_rent_trend", {"area": "Wellington City"})
     assert not result.is_error
@@ -94,7 +93,7 @@ async def test_get_rent_only_place_is_required():
 
 
 async def test_missing_quarterly_file_explains_where_to_download_it(monkeypatch, tmp_path):
-    monkeypatch.setattr(suburbs, "DATA_DIR", tmp_path / "empty")
+    monkeypatch.setenv("NZ_RENTAL_DATA_DIR", str(tmp_path / "empty"))
     async with Client(mcp) as client:
         result = await client.call_tool("get_rent", {"place": "Thorndon"})
     assert not result.is_error

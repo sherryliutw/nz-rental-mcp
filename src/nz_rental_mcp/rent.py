@@ -1,3 +1,4 @@
+import os
 import re
 from datetime import datetime
 from functools import cache
@@ -5,14 +6,16 @@ from pathlib import Path
 
 import pandas as pd
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+DEFAULT_DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
 def data_dir():
-    raise NotImplementedError
+    """The folder holding the rent files: NZ_RENTAL_DATA_DIR if set (e.g. an Azure Files
+    mount), otherwise the project's data folder."""
+    return Path(os.environ.get("NZ_RENTAL_DATA_DIR") or DEFAULT_DATA_DIR)
 
 
-# The download page blocks programs, so a person downloads the file and puts it in DATA_DIR.
+# The download page blocks programs, so a person downloads the file and puts it in data_dir().
 DOWNLOAD_PAGE = "https://www.tenancy.govt.nz/about-tenancy-services/data-and-statistics/rental-bond-data/"
 FILE_NAME = re.compile(r"detailed-monthly-tla-tenancy-([a-z]+)-(\d{4})\.csv")
 WELLINGTON_REGION = {
@@ -66,7 +69,7 @@ def read_latest_file(folder):
 
 @cache  # ponytail: read once per server start; a new file is picked up after a restart
 def get_data():
-    return read_latest_file(DATA_DIR)
+    return read_latest_file(data_dir())
 
 
 def _label(month):
