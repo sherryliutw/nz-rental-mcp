@@ -1,8 +1,9 @@
 [project]
 name = "nz-rental-mcp"
 version = "0.1.0"
-description = "Add your description here"
+description = "MCP server for comparing rental areas in the Wellington region with NZ government data"
 readme = "README.md"
+license = "MIT"
 authors = [
     { name = "sherryliutw", email = "25166704+sherryliutw@users.noreply.github.com" }
 ]
