@@ -1,0 +1,219 @@
+code,name
+233900,Mara
+236200,Kapiti Island
+236300,Otaki Beach
+236400,Forest Lakes (Kapiti Coast District)
+236500,Otaki
+236600,Te Horo
+236700,Waitohu
+236800,Waikanae Beach
+236900,Peka Peka
+237000,Paraparaumu Beach North
+237100,Paraparaumu Beach West
+237200,Waikanae Park
+237300,Paraparaumu Beach East
+237400,Otaihanga
+237500,Paraparaumu North
+237600,Waikanae West
+237700,Otaki Forks
+237800,Paraparaumu Central
+237900,Maungakotukutuku
+238000,Raumati Beach West
+238100,Waikanae East
+238200,Tararua Forest Park
+238300,Raumati Beach East
+238400,Paraparaumu East
+238500,Raumati South
+238600,Paekakariki
+238700,Mana Island
+238800,Pukerua Bay
+238900,Paekakariki Hill
+239000,Plimmerton
+239100,Titahi Bay North
+239200,Titahi Bay South
+239300,Elsdon-Takapuwahia
+239400,Pauatahanui
+239500,Onepoto
+239600,Camborne
+239800,Paremata
+239900,Porirua Central
+240000,Papakowhai
+240100,Aotea
+240200,Postgate
+240300,Ascot Park
+240400,Whitby
+240500,Porirua East
+240600,Endeavour
+240700,Cannons Creek North
+240800,Waitangirua
+240900,Ranui Heights
+241000,Cannons Creek East
+241100,Cannons Creek South
+241200,Akatarawa
+241300,Riverstone Terraces
+241400,Heretaunga
+241500,Birchville-Brown Owl
+241600,Poets Block
+241700,Brentwood (Upper Hutt City)
+241800,Silverstream (Upper Hutt City)
+241900,Elderslea
+242000,Trentham North
+242100,Totara Park
+242200,Trentham South
+242300,Mangaroa
+242400,Ebdentown
+242500,Wallaceville
+242600,Maoribank
+242700,Te Marua
+242800,Pinehaven
+242900,Clouston Park
+243000,Upper Hutt Central
+243100,Belmont Park
+243200,Maungaraki
+243300,Korokoro
+243400,Kelson
+243500,Normandale
+243600,Belmont (Lower Hutt City)
+243700,Petone Central
+243800,Tirohanga
+243900,Manor Park
+244000,Alicetown-Melling
+244100,Taita North
+244200,Boulcott
+244300,Hutt Central North
+244400,Avalon West
+244500,Stokes Valley Central
+244600,Taita South
+244700,Petone East
+244800,Hutt Central South
+244900,Stokes Valley North
+245000,Petone Esplanade
+245100,Epuni West
+245200,Avalon East
+245300,Woburn
+245400,Naenae Central
+245500,Waterloo West
+245600,Epuni East
+245700,Gracefield
+245800,Moera
+245900,Delaney
+246000,Waiwhetu
+246100,Waterloo East
+246200,Naenae North
+246300,Manuka
+246400,Naenae South
+246500,Towai
+246600,Arakura
+246700,Eastern Bays
+246800,Pencarrow
+246900,Wainuiomata West
+247000,Glendale
+247100,Wainuiomata Central
+247200,Eastbourne
+247300,Homedale East
+247400,Homedale West
+247500,Makara-Ohariu
+247600,Tawa North
+247700,Linden
+247800,Tawa South
+247900,Tawa Central
+248000,Grenada North
+248100,Churton Park North
+248200,Takapu-Horokiwi
+248300,Churton Park South
+248400,Johnsonville West
+248500,Grenada Village
+248600,Johnsonville North
+248700,Paparangi
+248800,Ngaio North
+248900,Johnsonville Central
+249000,Broadmeadows
+249100,Crofton Downs
+249200,Johnsonville South
+249300,Khandallah Reserve
+249400,Karori Park
+249500,Newlands North
+249600,Ngaio South
+249700,Newlands South
+249800,Woodridge
+249900,Karori North
+250000,Khandallah North
+250100,Wilton
+250200,Khandallah South
+250300,Wadestown
+250400,Karori South
+250500,Onslow
+250600,Karori East
+250700,Pipitea-Kaiwharawhara
+250800,Northland (Wellington City)
+250900,Thorndon
+251000,Wellington Botanic Gardens
+251100,Kelburn
+251200,Aro Valley
+251300,Wellington University
+251400,Wellington Central
+251500,Brooklyn North
+251600,Dixon Street
+251700,Vivian West
+251800,Courtenay
+251900,Brooklyn East
+252000,Mount Cook West
+252100,Vivian East
+252200,Brooklyn South
+252300,Oriental Bay
+252400,Mount Cook East
+252500,Mount Victoria
+252600,Roseneath
+252700,Owhiro Bay
+252800,Kingston-Mornington-Vogeltown
+252900,Newtown North
+253000,Newtown West
+253100,Hataitai North
+253200,Evans Bay
+253300,Berhampore
+253400,Hataitai South
+253500,Maupuia
+253600,Newtown South
+253700,Kilbirnie Central
+253800,Island Bay West
+253900,Melrose
+254000,Island Bay East
+254100,Miramar North
+254200,Kilbirnie East
+254300,Lyall Bay
+254400,Miramar Central
+254500,Southgate
+254600,Karaka Bay-Worser Bay
+254700,Houghton Bay
+254800,Miramar East
+254900,Miramar South
+255000,Rongotai
+255100,Strathmore (Wellington City)
+255200,Seatoun
+255300,Kopuaranga
+255400,Upper Plain
+255500,Opaki
+255600,Ngaumutawa
+255700,Solway North
+255800,Lansdowne West
+255900,Masterton Central
+256000,Kuripuni
+256100,Douglas Park
+256200,Solway South
+256300,Lansdowne East
+256400,Cameron and Soldiers Park
+256500,Whareama
+256600,Homebush-Te Ore Ore
+256700,McJorrow Park
+256800,Mount Holdsworth
+256900,Carterton North
+257000,Kokotau
+257100,Carterton South
+257200,Gladstone (Carterton District)
+257300,Tauherenikau
+257400,Kahutara
+257500,Featherston
+257600,Inland water Lake Wairarapa
+257700,Greytown
+257800,Aorangi Forest
+257900,Martinborough

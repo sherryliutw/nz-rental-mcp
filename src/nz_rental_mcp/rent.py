@@ -31,23 +31,28 @@ def load_rent_csv(source):
     )
 
 
-def _file_month(path):
-    match = FILE_NAME.fullmatch(path.name)
-    try:
-        return datetime.strptime(f"{match[1]} {match[2]}", "%B %Y") if match else None
-    except ValueError:
-        return None
+def newest_file(folder, file_name, description):
+    """The file whose name has the latest month, whatever its download time.
+
+    file_name is a pattern whose last two groups are the month name and year."""
+    dated = []
+    for path in Path(folder).glob("*.csv"):
+        match = file_name.fullmatch(path.name)
+        try:
+            if match:
+                dated.append((datetime.strptime(f"{match[1]} {match[2]}", "%B %Y"), path))
+        except ValueError:
+            pass
+    if not dated:
+        raise FileNotFoundError(
+            f"No rent data file found in {folder}. Download the '{description}' CSV "
+            f"from {DOWNLOAD_PAGE} and save it in that folder without renaming it."
+        )
+    return max(dated)
 
 
 def read_latest_file(folder):
-    # The newest file is the one with the latest month in its name, whatever its download time.
-    dated = [(month, path) for path in Path(folder).glob("*.csv") if (month := _file_month(path))]
-    if not dated:
-        raise FileNotFoundError(
-            f"No rent data file found in {folder}. Download the 'By territorial authority' CSV "
-            f"from {DOWNLOAD_PAGE} and save it in that folder without renaming it."
-        )
-    month, path = max(dated)
+    month, path = newest_file(folder, FILE_NAME, "By territorial authority")
     data = load_rent_csv(path)
     data.attrs["file_month"] = month.strftime("%B %Y")
     return data

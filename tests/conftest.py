@@ -1,8 +1,10 @@
 import io
 
+import pandas as pd
+
 import pytest
 
-from nz_rental_mcp import housing, rent, schools
+from nz_rental_mcp import housing, rent, schools, suburbs
 
 # A tiny slice of the real monthly TLA file, so tests never touch the network.
 # Porirua has no row for September 2024 on purpose (a missing month).
@@ -114,3 +116,47 @@ def housing_downloads(monkeypatch):
     monkeypatch.setattr(housing, "download", fake_download)
     housing.get_data.cache_clear()
     return calls
+
+
+# A tiny slice of the quarterly SA2 rent file and of the Wellington SA2 list.
+# Only the newest quarter (1/07/2026) should be used. Karori South has no rows and
+# Karori Park's 2-bedroom house median is NULL on purpose (missing data).
+SAMPLE_QUARTERLY_CSV = """TimeFrame,Location Id,Dwelling Type,Number Of Beds,Total Bonds,Median Rent
+1/07/2026,250400,ALL,ALL,120,620
+1/07/2026,250400,Apartment,2,15,700
+1/07/2026,250400,House,3,9,900
+1/04/2026,250400,ALL,ALL,110,600
+1/07/2026,249400,ALL,ALL,60,650
+1/07/2026,249400,House,2,12,640
+1/07/2026,249500,ALL,ALL,45,680
+1/07/2026,249600,ALL,ALL,30,700
+1/07/2026,249600,House,2,3,NULL
+"""
+SAMPLE_SA2_CSV = """code,name
+250400,Thorndon
+249400,Karori East
+249500,Karori North
+249600,Karori Park
+249700,Karori South
+"""
+
+
+@pytest.fixture
+def quarterly_data():
+    return suburbs.load_quarterly_csv(io.StringIO(SAMPLE_QUARTERLY_CSV))
+
+
+@pytest.fixture
+def sa2_list():
+    return pd.read_csv(io.StringIO(SAMPLE_SA2_CSV), dtype=str)
+
+
+@pytest.fixture(autouse=True)
+def quarterly_folder(monkeypatch, tmp_path):
+    """Point the quarterly data folder at a temporary folder holding the sample file."""
+    folder = tmp_path / "quarterly"
+    folder.mkdir()
+    (folder / "detailed-quarterly-tenancy-q1-2020q3-november-2026.csv").write_text(SAMPLE_QUARTERLY_CSV)
+    monkeypatch.setattr(suburbs, "DATA_DIR", folder)
+    suburbs.get_data.cache_clear()
+    return folder
