@@ -20,7 +20,17 @@ An [MCP](https://modelcontextprotocol.io) server that helps people moving to the
 
 ## Demo
 
-<!-- Screenshots go here. -->
+A suburb name that covers several statistical areas:
+
+![Asking about rent in Karori](docs/images/karori-rent.png)
+
+A suburb with no data of its own falls back to its council area:
+
+![Asking about rent in Te Aro](docs/images/te-aro-rent.png)
+
+Schools, with enrolment zones and ERO review links:
+
+![Asking about primary schools in Karori](docs/images/karori-schools.png)
 
 ## Run it on your computer
 
