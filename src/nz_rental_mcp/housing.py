@@ -68,9 +68,5 @@ def affordability_change(data, area):
             # HUD's change is the later index value minus the earlier one.
             change = (now - then) * 100
             lines.append(f"{span}: {change:+.1f}%, {_direction(change)}")
-    lines.append(
-        "This index shows change over time within one area only. "
-        "It cannot compare affordability between areas."
-    )
     lines.append("Source: HUD Local Housing Statistics.")
     return "\n".join(lines)

@@ -36,11 +36,6 @@ def test_affordability_shows_latest_quarter(housing_data):
     assert "latest data: June 2024" in text
 
 
-def test_affordability_says_it_cannot_compare_areas(housing_data):
-    text = housing.affordability_change(housing_data, "Wellington City")
-    assert "cannot compare affordability between areas" in text
-
-
 def test_missing_comparison_quarter_says_no_data(housing_data):
     text = housing.affordability_change(housing_data, "Porirua City")
     assert "5 years (June 2019 to June 2024): no data" in text

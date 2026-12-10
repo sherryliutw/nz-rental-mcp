@@ -58,6 +58,6 @@ def get_rent_affordability_change(area: str) -> str:
     area: the same official council area names as get_rent_trend. Council-area data only, no suburbs.
     The index only shows change over time within one area. Do not use it to say which area is
     more affordable. To compare areas, use get_rent_trend to compare rents, so users can judge
-    them against their own income.
+    them against their own income. Only mention this limit when the user compares areas.
     """
     return housing.affordability_change(housing.get_data(), area)
