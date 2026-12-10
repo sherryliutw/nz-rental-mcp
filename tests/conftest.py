@@ -149,3 +149,14 @@ def quarterly_data():
 @pytest.fixture
 def sa2_list():
     return pd.read_csv(io.StringIO(SAMPLE_SA2_CSV), dtype=str)
+
+
+@pytest.fixture(autouse=True)
+def quarterly_folder(monkeypatch, tmp_path):
+    """Point the quarterly data folder at a temporary folder holding the sample file."""
+    folder = tmp_path / "quarterly"
+    folder.mkdir()
+    (folder / "detailed-quarterly-tenancy-q1-2020q3-november-2026.csv").write_text(SAMPLE_QUARTERLY_CSV)
+    monkeypatch.setattr(suburbs, "DATA_DIR", folder)
+    suburbs.get_data.cache_clear()
+    return folder

@@ -1,7 +1,7 @@
 import pytest
 from mcp import Client
 
-from nz_rental_mcp import rent
+from nz_rental_mcp import rent, suburbs
 from nz_rental_mcp.server import mcp
 
 pytestmark = pytest.mark.anyio
@@ -41,10 +41,10 @@ async def test_get_rent_trend_returns_real_figures():
     assert "FAKE" not in text
 
 
-async def test_description_says_not_to_substitute_council_data_for_a_suburb():
+async def test_rent_trend_description_says_to_use_council_for_suburbs():
     description = (await list_tools())["get_rent_trend"].description.lower()
     assert "suburb" in description
-    assert "do not answer with the council" in description
+    assert "use its council area" in description
 
 
 async def test_tools_list_includes_find_schools():
@@ -81,3 +81,23 @@ async def test_tools_list_includes_get_rent_affordability_change():
 async def test_affordability_description_says_compare_areas_by_rent():
     description = (await list_tools())["get_rent_affordability_change"].description
     assert "get_rent_trend" in description
+
+
+async def test_tools_list_includes_get_rent():
+    assert "get_rent" in await list_tools()
+
+
+async def test_get_rent_only_place_is_required():
+    tool = (await list_tools())["get_rent"]
+    assert tool.input_schema.get("required") == ["place"]
+    assert {"dwelling_type", "beds"} <= tool.input_schema["properties"].keys()
+
+
+async def test_missing_quarterly_file_explains_where_to_download_it(monkeypatch, tmp_path):
+    monkeypatch.setattr(suburbs, "DATA_DIR", tmp_path / "empty")
+    async with Client(mcp) as client:
+        result = await client.call_tool("get_rent", {"place": "Thorndon"})
+    assert not result.is_error
+    text = result.content[0].text
+    assert "Detailed quarterly report" in text
+    assert str(tmp_path / "empty") in text

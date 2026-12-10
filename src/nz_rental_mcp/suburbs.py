@@ -1,4 +1,5 @@
 import re
+from functools import cache
 from pathlib import Path
 
 import pandas as pd
@@ -71,3 +72,16 @@ def suburb_rent(data, sa2_list, place, dwelling_type=None, beds=None):
         "This is the rent tenants agreed to pay on new tenancies, not the landlord's asking price."
     )
     return "\n".join(lines)
+
+
+@cache
+def get_data():
+    raise NotImplementedError
+
+
+def council_name(place):
+    raise NotImplementedError
+
+
+def council_rent(data, council, dwelling_type=None, beds=None):
+    raise NotImplementedError

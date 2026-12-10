@@ -55,3 +55,25 @@ def test_shows_quarter_and_number_of_leases(quarterly_data, sa2_list):
     text = suburbs.suburb_rent(quarterly_data, sa2_list, "Thorndon")
     assert "July to September 2026" in text
     assert "Thorndon: $620 (based on 120 leases signed that quarter)" in text
+
+
+def test_council_name_uses_council_data(rent_data):
+    assert suburbs.council_name("Porirua") == "Porirua City"  # council first
+    assert suburbs.council_name("porirua city") == "Porirua City"
+    assert suburbs.council_name("Karori") is None
+    text = suburbs.council_rent(rent_data, "Porirua City")
+    assert "Porirua City" in text
+    assert "September 2026: $500 (based on 63 leases signed that month)" in text
+
+
+def test_council_with_bedrooms_gives_general_figure_and_says_suburbs_have_bedroom_data(rent_data):
+    text = suburbs.council_rent(rent_data, "Wellington City", beds="2")
+    assert "September 2026: $550" in text
+    assert "only available for suburbs" in text
+
+
+def test_unknown_place_says_no_suburb_data_and_to_use_its_council(quarterly_data, sa2_list):
+    text = suburbs.suburb_rent(quarterly_data, sa2_list, "Te Aro")
+    assert "No suburb data for 'Te Aro'" in text
+    assert "its council area" in text
+    assert "$" not in text
