@@ -74,10 +74,10 @@ def rent_trend(data, area, from_month=None, to_month=None):
     end = pd.Period(to_month, "M") if to_month else latest
     if from_month:
         months = list(pd.period_range(from_month, end, freq="M"))
-        title = f"Median weekly rent in {area}, {_label(months[0]) if months else from_month} to {_label(end)}:"
+        title = f"Median agreed weekly rent in {area}, {_label(months[0]) if months else from_month} to {_label(end)}:"
     else:
         months = [end - 12 * years_ago for years_ago in (3, 2, 1, 0)]
-        title = f"Median weekly rent in {area}, {end.strftime('%B')} each year:"
+        title = f"Median agreed weekly rent in {area}, {end.strftime('%B')} each year:"
     if not months:
         return "from_month must not be later than to_month."
     if months[0] < earliest:
@@ -93,7 +93,7 @@ def rent_trend(data, area, from_month=None, to_month=None):
     for month in months:
         if str(month) in by_month:
             rent, bonds = by_month[str(month)]
-            lines.append(f"- {_label(month)}: ${rent} ({bonds:,} new bonds)")
+            lines.append(f"- {_label(month)}: ${rent} (based on {bonds:,} leases signed that month)")
         else:
             lines.append(f"- {_label(month)}: no data")
 
