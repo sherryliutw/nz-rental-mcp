@@ -2,7 +2,7 @@ from typing import Literal
 
 from mcp.server import MCPServer
 
-from nz_rental_mcp import housing, rent, schools
+from nz_rental_mcp import housing, rent, schools, suburbs
 
 mcp = MCPServer(
     "nz-rental",
@@ -20,8 +20,8 @@ def get_rent_trend(area: str, from_month: str | None = None, to_month: str | Non
     area: official council area name, one of Wellington City, Lower Hutt City, Upper Hutt City,
     Porirua City, Kapiti Coast District, Masterton District, Carterton District, South Wairarapa District.
     Data exists only at council-area level. If the user asks about a suburb (e.g. Thorndon, Karori),
-    tell them only council-area data is available. Do not answer with the council's figures
-    unless the user then asks for them. Do not mention this limit otherwise.
+    use its council area instead and tell the user you did. For current suburb rents, use get_rent.
+    Do not mention this limit otherwise.
 
     Without from_month: compares the latest month (or to_month) with the same month in each of
     the previous 3 years. Use this when the user has not asked for a specific period.
@@ -62,3 +62,27 @@ def get_rent_affordability_change(area: str) -> str:
     them against their own income. Only mention this limit when the user compares areas.
     """
     return housing.affordability_change(housing.get_data(), area)
+
+
+@mcp.tool()
+def get_rent(
+    place: str,
+    dwelling_type: Literal["House", "Apartment", "Flat", "Room", "Boarding House"] | None = None,
+    beds: Literal["1", "2", "3", "4", "5+"] | None = None,
+) -> str:
+    """Current median agreed weekly rent for a place in the Wellington region: a council area
+    (e.g. Porirua City, Wellington City) or a suburb (e.g. Thorndon, Karori).
+
+    For a suburb: the latest quarter, optionally by dwelling type and number of bedrooms. A suburb
+    name can match several statistical areas (e.g. Karori East, Karori North); each is listed.
+    For a council area: the latest month, with no bedroom or dwelling type figures.
+    If a suburb is not found, look up its council area instead and tell the user you did.
+    For changes over time, use get_rent_trend.
+    """
+    try:
+        council = suburbs.council_name(place)
+        if council:
+            return suburbs.council_rent(rent.get_data(), council, dwelling_type, beds)
+        return suburbs.suburb_rent(suburbs.get_data(), suburbs.load_sa2_list(), place, dwelling_type, beds)
+    except FileNotFoundError as error:
+        return str(error)

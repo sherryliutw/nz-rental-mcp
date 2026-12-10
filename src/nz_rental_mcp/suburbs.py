@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from nz_rental_mcp.rent import newest_file
+from nz_rental_mcp.rent import WELLINGTON_REGION, newest_file
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 FILE_NAME = re.compile(r"detailed-quarterly-tenancy-.*-([a-z]+)-(\d{4})\.csv")
@@ -52,7 +52,12 @@ def _quarter(data):
 def suburb_rent(data, sa2_list, place, dwelling_type=None, beds=None):
     areas = matching_areas(sa2_list, place)
     if areas.empty:
-        return f"No suburb data for '{place}'."
+        return (
+            f"No suburb data for '{place}'. Suburb data uses Stats NZ area names, which do not cover "
+            "every suburb. If it is in the Wellington region, look up its council "
+            "area instead (for example Wellington City) and tell the user you did. "
+            "This tool only covers the Wellington region."
+        )
 
     rows = data[
         (data["Dwelling Type"].str.lower() == (dwelling_type or "ALL").lower())
@@ -74,14 +79,37 @@ def suburb_rent(data, sa2_list, place, dwelling_type=None, beds=None):
     return "\n".join(lines)
 
 
-@cache
+@cache  # ponytail: read once per server start, like the monthly file
 def get_data():
-    raise NotImplementedError
+    return read_latest_quarterly_file(DATA_DIR)
 
 
 def council_name(place):
-    raise NotImplementedError
+    """The council area a place name means, if any: 'Porirua' means Porirua City (council first)."""
+    query = place.strip().lower()
+    for name in sorted(WELLINGTON_REGION):
+        if name.lower() == query or name.lower().startswith(query + " "):
+            return name
+    return None
 
 
 def council_rent(data, council, dwelling_type=None, beds=None):
-    raise NotImplementedError
+    latest = data["Time Frame"].max()
+    row = data[(data["Location"] == council) & (data["Time Frame"] == latest)]
+    month = pd.Timestamp(latest).strftime("%B %Y")
+    lines = [f"Median agreed weekly rent in {council}:"]
+    if row.empty:
+        lines.append(f"- {month}: no data")
+    else:
+        rent, leases = row["Median Rent"].iloc[0], row["Lodged Bonds"].iloc[0]
+        lines.append(f"- {month}: ${rent} (based on {leases:,} leases signed that month)")
+    if dwelling_type or beds:
+        lines.append(
+            f"There are no figures by bedrooms or dwelling type for {council} as a whole. "
+            "They are only available for suburbs, if the user knows which suburb they want."
+        )
+    lines.append(
+        f"Source: MBIE rental bond data ({data.attrs.get('file_month', 'unknown')} file). "
+        "This is the rent tenants agreed to pay on new tenancies, not the landlord's asking price."
+    )
+    return "\n".join(lines)
