@@ -1,6 +1,7 @@
 import pytest
 from mcp import Client
 
+from nz_rental_mcp import rent
 from nz_rental_mcp.server import mcp
 
 pytestmark = pytest.mark.anyio
@@ -44,3 +45,39 @@ async def test_description_says_not_to_substitute_council_data_for_a_suburb():
     description = (await list_tools())["get_rent_trend"].description.lower()
     assert "suburb" in description
     assert "do not answer with the council" in description
+
+
+async def test_tools_list_includes_find_schools():
+    assert "find_schools" in await list_tools()
+
+
+async def test_find_schools_level_is_optional():
+    tool = (await list_tools())["find_schools"]
+    assert tool.input_schema.get("required") == ["place"]
+    assert "level" in tool.input_schema["properties"]
+
+
+async def test_missing_rent_file_explains_where_to_download_it(monkeypatch, tmp_path):
+    monkeypatch.setattr(rent, "DATA_DIR", tmp_path / "empty")
+    async with Client(mcp) as client:
+        result = await client.call_tool("get_rent_trend", {"area": "Wellington City"})
+    assert not result.is_error
+    text = result.content[0].text
+    assert "tenancy.govt.nz" in text
+    assert "By territorial authority" in text
+    assert str(tmp_path / "empty") in text
+
+
+async def test_server_instructions_say_not_to_offer_further_help():
+    async with Client(mcp) as client:
+        instructions = client.instructions or ""
+    assert "do not end your answer by offering" in instructions.lower()
+
+
+async def test_tools_list_includes_get_rent_affordability_change():
+    assert "get_rent_affordability_change" in await list_tools()
+
+
+async def test_affordability_description_says_compare_areas_by_rent():
+    description = (await list_tools())["get_rent_affordability_change"].description
+    assert "get_rent_trend" in description

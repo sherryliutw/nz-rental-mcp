@@ -1,17 +1,27 @@
 from nz_rental_mcp import rent
 
-DOWNLOAD_PAGE = """
-<a href="https://www.tenancy.govt.nz/assets/Uploads/Tenancy/Rental-bond-data/detailed-monthly-region-tenancy-november-2026.csv?m=111">Region</a>
-<a href="https://www.tenancy.govt.nz/assets/Uploads/Tenancy/Rental-bond-data/detailed-monthly-tla-tenancy-november-2026.csv?m=222">TLA</a>
-<a href="https://www.tenancy.govt.nz/assets/Uploads/Tenancy/Rental-bond-data/detailed-quarterly-tenancy-q1-2020q3-november-2026.csv?m=333">Quarterly</a>
-"""
+from nz_rental_mcp.rent import read_latest_file
 
 
-def test_find_latest_csv_link_in_download_page():
-    assert rent.find_latest_csv_link(DOWNLOAD_PAGE) == (
-        "https://www.tenancy.govt.nz/assets/Uploads/Tenancy/Rental-bond-data/"
-        "detailed-monthly-tla-tenancy-november-2026.csv?m=222"
+def test_reads_newest_rent_file_in_data_folder(tmp_path):
+    header = '"Time Frame","Location Id","Location","Lodged Bonds","Median Rent"\n'
+    (tmp_path / "detailed-monthly-tla-tenancy-september-2026.csv").write_text(
+        header + '"2026-07-01","47","Wellington City","700","111"\n'
     )
+    (tmp_path / "detailed-monthly-tla-tenancy-december-2026.csv").write_text(
+        header + '"2026-10-01","47","Wellington City","700","333"\n'
+    )
+    (tmp_path / "detailed-monthly-tla-tenancy-october-2026.csv").write_text(
+        header + '"2026-08-01","47","Wellington City","700","222"\n'
+    )
+    (tmp_path / "notes.txt").write_text("not a data file")
+    data = read_latest_file(tmp_path)
+    assert data["Median Rent"].tolist() == [333]
+
+
+def test_rent_trend_shows_which_file_month_it_uses():
+    text = rent.rent_trend(rent.get_data(), "Wellington City")
+    assert "November 2026 file" in text
 
 
 def test_parse_number_removes_thousand_separator(rent_data):
@@ -47,9 +57,14 @@ def test_trend_reports_change_from_first_to_last_month(rent_data):
     assert "-6.8%" in text  # $590 -> $550
 
 
-def test_trend_shows_month_and_number_of_bonds(rent_data):
+def test_trend_shows_month_and_number_of_leases(rent_data):
     text = rent.rent_trend(rent_data, "Wellington City")
-    assert "September 2026: $550 (663 new bonds)" in text
+    assert "September 2026: $550 (based on 663 leases signed that month)" in text
+
+
+def test_trend_title_says_agreed_rent(rent_data):
+    text = rent.rent_trend(rent_data, "Wellington City")
+    assert text.startswith("Median agreed weekly rent in Wellington City")
 
 
 def test_missing_month_says_no_data_without_error(rent_data):
@@ -89,8 +104,8 @@ def test_suburb_says_only_council_area_data_is_available(rent_data):
     assert "$" not in text
 
 
-def test_data_is_downloaded_only_on_first_call(downloads):
-    assert downloads == []  # nothing is downloaded at start-up
+def test_data_is_read_only_on_first_call(rent_reads):
+    assert rent_reads == []  # nothing is read at start-up
     rent.get_data()
     rent.get_data()
-    assert len(downloads) == 1
+    assert len(rent_reads) == 1

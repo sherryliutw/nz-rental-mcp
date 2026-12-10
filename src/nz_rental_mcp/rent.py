@@ -1,11 +1,14 @@
 import re
-import urllib.request
+from datetime import datetime
 from functools import cache
+from pathlib import Path
 
 import pandas as pd
 
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+# The download page blocks programs, so a person downloads the file and puts it in DATA_DIR.
 DOWNLOAD_PAGE = "https://www.tenancy.govt.nz/about-tenancy-services/data-and-statistics/rental-bond-data/"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; nz-rental-mcp)"}
+FILE_NAME = re.compile(r"detailed-monthly-tla-tenancy-([a-z]+)-(\d{4})\.csv")
 WELLINGTON_REGION = {
     "Wellington City",
     "Lower Hutt City",
@@ -20,11 +23,6 @@ MAX_YEARS = 20
 MONTH_FORMAT = re.compile(r"\d{4}-(0[1-9]|1[0-2])")
 
 
-def find_latest_csv_link(html):
-    # The file name changes every month, so read the link from the download page.
-    return re.search(r'href="([^"]*detailed-monthly-tla-tenancy[^"]*\.csv[^"]*)"', html).group(1)
-
-
 def load_rent_csv(source):
     return pd.read_csv(
         source,
@@ -33,18 +31,31 @@ def load_rent_csv(source):
     )
 
 
-def _open(url):
-    return urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=60)
+def _file_month(path):
+    match = FILE_NAME.fullmatch(path.name)
+    try:
+        return datetime.strptime(f"{match[1]} {match[2]}", "%B %Y") if match else None
+    except ValueError:
+        return None
 
 
-def download():
-    html = _open(DOWNLOAD_PAGE).read().decode()
-    return load_rent_csv(_open(find_latest_csv_link(html)))
+def read_latest_file(folder):
+    # The newest file is the one with the latest month in its name, whatever its download time.
+    dated = [(month, path) for path in Path(folder).glob("*.csv") if (month := _file_month(path))]
+    if not dated:
+        raise FileNotFoundError(
+            f"No rent data file found in {folder}. Download the 'By territorial authority' CSV "
+            f"from {DOWNLOAD_PAGE} and save it in that folder without renaming it."
+        )
+    month, path = max(dated)
+    data = load_rent_csv(path)
+    data.attrs["file_month"] = month.strftime("%B %Y")
+    return data
 
 
-@cache  # ponytail: in memory only, re-downloaded after a restart; disk cache comes in step 6
+@cache  # ponytail: read once per server start; a new file is picked up after a restart
 def get_data():
-    return download()
+    return read_latest_file(DATA_DIR)
 
 
 def _label(month):
@@ -63,10 +74,10 @@ def rent_trend(data, area, from_month=None, to_month=None):
     end = pd.Period(to_month, "M") if to_month else latest
     if from_month:
         months = list(pd.period_range(from_month, end, freq="M"))
-        title = f"Median weekly rent in {area}, {_label(months[0]) if months else from_month} to {_label(end)}:"
+        title = f"Median agreed weekly rent in {area}, {_label(months[0]) if months else from_month} to {_label(end)}:"
     else:
         months = [end - 12 * years_ago for years_ago in (3, 2, 1, 0)]
-        title = f"Median weekly rent in {area}, {end.strftime('%B')} each year:"
+        title = f"Median agreed weekly rent in {area}, {end.strftime('%B')} each year:"
     if not months:
         return "from_month must not be later than to_month."
     if months[0] < earliest:
@@ -82,7 +93,7 @@ def rent_trend(data, area, from_month=None, to_month=None):
     for month in months:
         if str(month) in by_month:
             rent, bonds = by_month[str(month)]
-            lines.append(f"- {_label(month)}: ${rent} ({bonds:,} new bonds)")
+            lines.append(f"- {_label(month)}: ${rent} (based on {bonds:,} leases signed that month)")
         else:
             lines.append(f"- {_label(month)}: no data")
 
@@ -92,5 +103,8 @@ def rent_trend(data, area, from_month=None, to_month=None):
         lines.append(f"{change}: {(last[0] - first[0]) / first[0] * 100:+.1f}%")
     else:
         lines.append(f"{change}: not available (no data for one of these months)")
-    lines.append("Source: MBIE rental bond data. These are statistics on new bonds lodged, not current listing prices.")
+    lines.append(
+        f"Source: MBIE rental bond data ({data.attrs.get('file_month', 'unknown')} file). "
+        "This is the rent tenants agreed to pay on new tenancies, not the landlord's asking price."
+    )
     return "\n".join(lines)
