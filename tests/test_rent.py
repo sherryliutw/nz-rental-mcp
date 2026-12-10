@@ -57,9 +57,14 @@ def test_trend_reports_change_from_first_to_last_month(rent_data):
     assert "-6.8%" in text  # $590 -> $550
 
 
-def test_trend_shows_month_and_number_of_bonds(rent_data):
+def test_trend_shows_month_and_number_of_leases(rent_data):
     text = rent.rent_trend(rent_data, "Wellington City")
-    assert "September 2026: $550 (663 new bonds)" in text
+    assert "September 2026: $550 (based on 663 leases signed that month)" in text
+
+
+def test_trend_title_says_agreed_rent(rent_data):
+    text = rent.rent_trend(rent_data, "Wellington City")
+    assert text.startswith("Median agreed weekly rent in Wellington City")
 
 
 def test_missing_month_says_no_data_without_error(rent_data):
