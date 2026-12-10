@@ -4,9 +4,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from nz_rental_mcp.rent import WELLINGTON_REGION, newest_file
+from nz_rental_mcp.rent import WELLINGTON_REGION, data_dir, newest_file
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 FILE_NAME = re.compile(r"detailed-quarterly-tenancy-.*-([a-z]+)-(\d{4})\.csv")
 # Built once by scripts/build_sa2_list.py from Stats NZ's 2018 SA2 boundaries.
 SA2_LIST = Path(__file__).with_name("wellington_sa2.csv")
@@ -81,7 +80,7 @@ def suburb_rent(data, sa2_list, place, dwelling_type=None, beds=None):
 
 @cache  # ponytail: read once per server start, like the monthly file
 def get_data():
-    return read_latest_quarterly_file(DATA_DIR)
+    return read_latest_quarterly_file(data_dir())
 
 
 def council_name(place):

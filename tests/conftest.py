@@ -37,7 +37,7 @@ def rent_reads(monkeypatch, tmp_path):
     """Point the rent data folder at a temporary folder holding the sample file,
     and record each time the file is read."""
     (tmp_path / "detailed-monthly-tla-tenancy-november-2026.csv").write_text(SAMPLE_CSV)
-    monkeypatch.setattr(rent, "DATA_DIR", tmp_path)
+    monkeypatch.setenv("NZ_RENTAL_DATA_DIR", str(tmp_path))
     calls = []
     real_read = rent.read_latest_file
 
@@ -153,10 +153,7 @@ def sa2_list():
 
 @pytest.fixture(autouse=True)
 def quarterly_folder(monkeypatch, tmp_path):
-    """Point the quarterly data folder at a temporary folder holding the sample file."""
-    folder = tmp_path / "quarterly"
-    folder.mkdir()
-    (folder / "detailed-quarterly-tenancy-q1-2020q3-november-2026.csv").write_text(SAMPLE_QUARTERLY_CSV)
-    monkeypatch.setattr(suburbs, "DATA_DIR", folder)
+    """Put the sample quarterly file in the same temporary data folder as the monthly one."""
+    (tmp_path / "detailed-quarterly-tenancy-q1-2020q3-november-2026.csv").write_text(SAMPLE_QUARTERLY_CSV)
     suburbs.get_data.cache_clear()
-    return folder
+    return tmp_path
