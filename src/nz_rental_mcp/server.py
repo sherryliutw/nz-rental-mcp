@@ -21,7 +21,7 @@ def get_rent_trend(area: str, from_month: str | None = None, to_month: str | Non
     Porirua City, Kapiti Coast District, Masterton District, Carterton District, South Wairarapa District.
     Data exists only at council-area level. If the user asks about a suburb (e.g. Thorndon, Karori),
     tell them only council-area data is available. Do not answer with the council's figures
-    unless the user then asks for them.
+    unless the user then asks for them. Do not mention this limit otherwise.
 
     Without from_month: compares the latest month (or to_month) with the same month in each of
     the previous 3 years. Use this when the user has not asked for a specific period.
@@ -55,7 +55,8 @@ def get_rent_affordability_change(area: str) -> str:
     """How rent affordability has changed over 1, 5 and 10 years in a Wellington-region
     council area, from HUD's Rental Affordability Index (income growth compared with rent growth).
 
-    area: the same official council area names as get_rent_trend. Council-area data only, no suburbs.
+    area: the same official council area names as get_rent_trend. Council-area data only; if the
+    user asks about a suburb, say only council-area data is available. Do not mention this otherwise.
     The index only shows change over time within one area. Do not use it to say which area is
     more affordable. To compare areas, use get_rent_trend to compare rents, so users can judge
     them against their own income. Only mention this limit when the user compares areas.

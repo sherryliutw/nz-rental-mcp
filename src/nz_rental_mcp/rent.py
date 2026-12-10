@@ -105,6 +105,6 @@ def rent_trend(data, area, from_month=None, to_month=None):
         lines.append(f"{change}: not available (no data for one of these months)")
     lines.append(
         f"Source: MBIE rental bond data ({data.attrs.get('file_month', 'unknown')} file). "
-        "These are statistics on new bonds lodged, not current listing prices."
+        "This is the rent tenants agreed to pay on new tenancies, not the landlord's asking price."
     )
     return "\n".join(lines)
