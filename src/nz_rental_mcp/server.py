@@ -2,7 +2,7 @@ from typing import Literal
 
 from mcp.server import MCPServer
 
-from nz_rental_mcp import rent, schools
+from nz_rental_mcp import housing, rent, schools
 
 mcp = MCPServer(
     "nz-rental",
@@ -48,3 +48,16 @@ def find_schools(
     level (optional): primary = Years 1-6, intermediate = Years 7-8, secondary = Years 9-13.
     """
     return schools.find_schools(schools.get_data(), place, level)
+
+
+@mcp.tool()
+def get_rent_affordability_change(area: str) -> str:
+    """How rent affordability has changed over 1, 5 and 10 years in a Wellington-region
+    council area, from HUD's Rental Affordability Index (income growth compared with rent growth).
+
+    area: the same official council area names as get_rent_trend. Council-area data only, no suburbs.
+    The index only shows change over time within one area. Do not use it to say which area is
+    more affordable. To compare areas, use get_rent_trend to compare rents, so users can judge
+    them against their own income.
+    """
+    return housing.affordability_change(housing.get_data(), area)
