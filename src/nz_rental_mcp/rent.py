@@ -6,6 +6,12 @@ from pathlib import Path
 import pandas as pd
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+
+
+def data_dir():
+    raise NotImplementedError
+
+
 # The download page blocks programs, so a person downloads the file and puts it in DATA_DIR.
 DOWNLOAD_PAGE = "https://www.tenancy.govt.nz/about-tenancy-services/data-and-statistics/rental-bond-data/"
 FILE_NAME = re.compile(r"detailed-monthly-tla-tenancy-([a-z]+)-(\d{4})\.csv")
