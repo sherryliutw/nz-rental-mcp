@@ -1,5 +1,6 @@
 # Names and settings shared by the Azure scripts. Registry and storage account names
 # must be unique across all of Azure, hence the suffix.
+SUBSCRIPTION="Azure for Students"
 LOCATION=australiaeast
 RESOURCE_GROUP=rg-nz-rental
 SUFFIX=98t9h
@@ -10,3 +11,7 @@ ENVIRONMENT=cae-nz-rental
 IDENTITY=id-nz-rental-pull
 IMAGE_NAME=nz-rental
 TAGS="project=nz-rental"
+
+# Every script works in this subscription only, whatever the Azure CLI default is.
+az account set --subscription "$SUBSCRIPTION"
+echo "Subscription: $(az account show --query name -o tsv)"
