@@ -10,8 +10,8 @@ DEFAULT_DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
 def data_dir():
-    """The folder holding the rent files: NZ_RENTAL_DATA_DIR if set (e.g. an Azure Files
-    mount), otherwise the project's data folder."""
+    """The folder holding the rent files: NZ_RENTAL_DATA_DIR if set (e.g. in the
+    container image), otherwise the project's data folder."""
     return Path(os.environ.get("NZ_RENTAL_DATA_DIR") or DEFAULT_DATA_DIR)
 
 
