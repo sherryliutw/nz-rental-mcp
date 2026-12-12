@@ -10,6 +10,7 @@ LOG_WORKSPACE=log-nz-rental
 ENVIRONMENT=cae-nz-rental
 IDENTITY=id-nz-rental-pull
 IMAGE_NAME=nz-rental
+DATA_CONTAINER=rent-data
 TAGS="project=nz-rental"
 
 # Every script works in this subscription only, whatever the Azure CLI default is.

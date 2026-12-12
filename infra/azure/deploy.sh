@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# uat:  build the image from the current commit in the registry, then deploy it to nz-rental-uat.
+# uat:  build an image from the current commit and the rent files in Blob Storage, then deploy it
+#       to nz-rental-uat. Uncommitted changes are not included.
 # prod: deploy the exact image that nz-rental-uat is running to nz-rental-prod (no rebuild).
 # Usage: bash infra/azure/deploy.sh uat|prod
 set -euo pipefail
@@ -9,10 +10,21 @@ app="nz-rental-$env"
 
 case $env in
   uat)
-    tag=$(git -C "$(dirname "$0")/../.." rev-parse --short HEAD)
+    repo="$(dirname "$0")/../.."
+    # The time is in the tag because new rent files change the image without a new commit.
+    tag="$(git -C "$repo" rev-parse --short HEAD)-$(date -u +%Y%m%d%H%M%S)"
     image="$REGISTRY.azurecr.io/$IMAGE_NAME:$tag"
+    build=$(mktemp -d)
+    trap 'rm -rf "$build"' EXIT
+    git -C "$repo" archive HEAD | tar -x -C "$build"
+    mkdir "$build/data"
+    key=$(az storage account keys list -g "$RESOURCE_GROUP" -n "$STORAGE_ACCOUNT" --query "[0].value" -o tsv)
+    az storage blob download-batch --account-name "$STORAGE_ACCOUNT" --account-key "$key" \
+      --source "$DATA_CONTAINER" --destination "$build/data" --pattern "*.csv" -o none
+    # Stop here if either rent file is missing.
+    ls "$build"/data/detailed-monthly-tla-tenancy-*.csv "$build"/data/detailed-quarterly-tenancy-*.csv
     echo "Building $image in the registry (built in Azure, so it runs on Azure's x86 machines)"
-    az acr build -g "$RESOURCE_GROUP" -r "$REGISTRY" -t "$IMAGE_NAME:$tag" "$(dirname "$0")/../.." -o none
+    az acr build -g "$RESOURCE_GROUP" -r "$REGISTRY" -t "$IMAGE_NAME:$tag" "$build" -o none
     ;;
   prod)
     image=$(az containerapp show -g "$RESOURCE_GROUP" -n nz-rental-uat --query "properties.template.containers[0].image" -o tsv)
@@ -25,48 +37,10 @@ if az containerapp show -g "$RESOURCE_GROUP" -n "$app" -o none 2>/dev/null; then
   az containerapp update -g "$RESOURCE_GROUP" -n "$app" --image "$image" -o none
 else
   identity_id=$(az identity show -g "$RESOURCE_GROUP" -n "$IDENTITY" --query id -o tsv)
-  environment_id=$(az containerapp env show -g "$RESOURCE_GROUP" -n "$ENVIRONMENT" --query id -o tsv)
-  spec=$(mktemp)
-  cat > "$spec" <<YAML
-location: $LOCATION
-tags:
-  project: nz-rental
-  environment: $env
-identity:
-  type: UserAssigned
-  userAssignedIdentities:
-    $identity_id: {}
-properties:
-  environmentId: $environment_id
-  configuration:
-    ingress:
-      external: true
-      targetPort: 8000
-      transport: auto
-    registries:
-      - server: $REGISTRY.azurecr.io
-        identity: $identity_id
-  template:
-    containers:
-      - name: nz-rental
-        image: $image
-        resources:
-          cpu: 0.5
-          memory: 1Gi
-        volumeMounts:
-          - volumeName: rent-data
-            mountPath: /mnt/data
-    scale:
-      minReplicas: 0
-      maxReplicas: 1
-    volumes:
-      - name: rent-data
-        storageType: AzureFile
-        storageName: rent-data-$env
-        mountOptions: dir_mode=0755,file_mode=0644
-YAML
-  az containerapp create -g "$RESOURCE_GROUP" -n "$app" --yaml "$spec" -o none
-  rm "$spec"
+  az containerapp create -g "$RESOURCE_GROUP" -n "$app" --environment "$ENVIRONMENT" --image "$image" \
+    --user-assigned "$identity_id" --registry-server "$REGISTRY.azurecr.io" --registry-identity "$identity_id" \
+    --ingress external --target-port 8000 --min-replicas 0 --max-replicas 1 \
+    --cpu 0.5 --memory 1Gi --tags $TAGS environment="$env" -o none
 fi
 
 fqdn=$(az containerapp show -g "$RESOURCE_GROUP" -n "$app" --query properties.configuration.ingress.fqdn -o tsv)

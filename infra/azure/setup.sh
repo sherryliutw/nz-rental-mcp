@@ -8,7 +8,8 @@ echo "1/7 Registering the resource providers this project uses"
 for provider in Microsoft.App Microsoft.OperationalInsights Microsoft.ContainerRegistry Microsoft.Storage Microsoft.ManagedIdentity; do
   az provider register --namespace "$provider" --wait
 done
-az extension add --name containerapp --upgrade --only-show-errors
+# Express environments need the preview version of this extension (1.3.0b4 or later).
+az extension add --name containerapp --upgrade --allow-preview true --only-show-errors
 
 echo "2/7 Resource group $RESOURCE_GROUP in $LOCATION"
 az group create -n "$RESOURCE_GROUP" -l "$LOCATION" --tags $TAGS -o none
@@ -23,15 +24,13 @@ registry_id=$(az acr show -g "$RESOURCE_GROUP" -n "$REGISTRY" --query id -o tsv)
 az role assignment create --assignee-object-id "$principal_id" --assignee-principal-type ServicePrincipal \
   --role AcrPull --scope "$registry_id" -o none
 
-echo "5/7 Storage account $STORAGE_ACCOUNT with one file share per environment"
+echo "5/7 Storage account $STORAGE_ACCOUNT with a private blob container for the rent files"
 az storage account create -g "$RESOURCE_GROUP" -n "$STORAGE_ACCOUNT" -l "$LOCATION" \
   --kind StorageV2 --sku Standard_LRS --min-tls-version TLS1_2 --allow-blob-public-access false \
   --tags $TAGS -o none
 key=$(az storage account keys list -g "$RESOURCE_GROUP" -n "$STORAGE_ACCOUNT" --query "[0].value" -o tsv)
-for env in uat prod; do
-  az storage share create --account-name "$STORAGE_ACCOUNT" --account-key "$key" \
-    --name "rent-data-$env" --quota 1 -o none
-done
+az storage container create --account-name "$STORAGE_ACCOUNT" --account-key "$key" \
+  --name "$DATA_CONTAINER" --public-access off -o none
 
 echo "6/7 Log Analytics workspace $LOG_WORKSPACE"
 az monitor log-analytics workspace create -g "$RESOURCE_GROUP" -n "$LOG_WORKSPACE" -l "$LOCATION" \
@@ -39,13 +38,10 @@ az monitor log-analytics workspace create -g "$RESOURCE_GROUP" -n "$LOG_WORKSPAC
 workspace_id=$(az monitor log-analytics workspace show -g "$RESOURCE_GROUP" -n "$LOG_WORKSPACE" --query customerId -o tsv)
 workspace_key=$(az monitor log-analytics workspace get-shared-keys -g "$RESOURCE_GROUP" -n "$LOG_WORKSPACE" --query primarySharedKey -o tsv)
 
-echo "7/7 Container Apps environment $ENVIRONMENT, with each file share attached read-only"
-az containerapp env create -g "$RESOURCE_GROUP" -n "$ENVIRONMENT" -l "$LOCATION" \
+# Express is the only mode this subscription can create. It cannot mount Azure Files,
+# which is why the rent files are built into the image.
+echo "7/7 Container Apps environment $ENVIRONMENT (Express)"
+az containerapp env create -g "$RESOURCE_GROUP" -n "$ENVIRONMENT" -l "$LOCATION" --environment-mode express \
   --logs-workspace-id "$workspace_id" --logs-workspace-key "$workspace_key" --tags $TAGS -o none
-for env in uat prod; do
-  az containerapp env storage set -g "$RESOURCE_GROUP" -n "$ENVIRONMENT" --storage-name "rent-data-$env" \
-    --azure-file-account-name "$STORAGE_ACCOUNT" --azure-file-account-key "$key" \
-    --azure-file-share-name "rent-data-$env" --access-mode ReadOnly -o none
-done
 
-echo "Done. Next: bash infra/azure/upload-data.sh uat"
+echo "Done. Next: bash infra/azure/upload-data.sh"
