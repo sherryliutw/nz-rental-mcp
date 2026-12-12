@@ -22,10 +22,10 @@ principal_id=$(az identity show -g "$RESOURCE_GROUP" -n "$DEPLOY_IDENTITY" --que
 az role assignment create --assignee-object-id "$principal_id" --assignee-principal-type ServicePrincipal \
   --role Contributor --scope "$(az group show -n "$RESOURCE_GROUP" --query id -o tsv)" -o none
 
-echo "3/3 Repo variables for the workflow (IDs, not passwords)"
-gh variable set AZURE_CLIENT_ID -R "$repo" \
+echo "3/3 Repo secrets for the workflow (IDs, not passwords, but secrets are hidden in public logs)"
+gh secret set AZURE_CLIENT_ID -R "$repo" \
   --body "$(az identity show -g "$RESOURCE_GROUP" -n "$DEPLOY_IDENTITY" --query clientId -o tsv)"
-gh variable set AZURE_TENANT_ID -R "$repo" --body "$(az account show --query tenantId -o tsv)"
-gh variable set AZURE_SUBSCRIPTION_ID -R "$repo" --body "$(az account show --query id -o tsv)"
+gh secret set AZURE_TENANT_ID -R "$repo" --body "$(az account show --query tenantId -o tsv)"
+gh secret set AZURE_SUBSCRIPTION_ID -R "$repo" --body "$(az account show --query id -o tsv)"
 
 echo "Done. The next push to main deploys."
