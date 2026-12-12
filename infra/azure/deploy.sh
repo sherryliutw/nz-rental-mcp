@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # uat:  build an image from the current commit and the rent files in Blob Storage, then deploy it
-#       to nz-rental-uat. Uncommitted changes are not included.
+#       to nz-rental-uat. Uncommitted changes are not included. Needs Docker running.
 # prod: deploy the exact image that nz-rental-uat is running to nz-rental-prod (no rebuild).
 # Usage: bash infra/azure/deploy.sh uat|prod
 set -euo pipefail
@@ -23,8 +23,12 @@ case $env in
       --source "$DATA_CONTAINER" --destination "$build/data" --pattern "*.csv" -o none
     # Stop here if either rent file is missing.
     ls "$build"/data/detailed-monthly-tla-tenancy-*.csv "$build"/data/detailed-quarterly-tenancy-*.csv
-    echo "Building $image in the registry (built in Azure, so it runs on Azure's x86 machines)"
-    az acr build -g "$RESOURCE_GROUP" -r "$REGISTRY" -t "$IMAGE_NAME:$tag" "$build" -o none
+    # Built here with Docker because Azure for Students does not allow ACR Tasks (az acr build).
+    # linux/amd64 is what Azure runs; Apple silicon Macs would build arm64 by default.
+    echo "Building $image"
+    docker build --platform linux/amd64 --provenance=false -t "$image" "$build"
+    az acr login -n "$REGISTRY"
+    docker push "$image"
     ;;
   prod)
     image=$(az containerapp show -g "$RESOURCE_GROUP" -n nz-rental-uat --query "properties.template.containers[0].image" -o tsv)
