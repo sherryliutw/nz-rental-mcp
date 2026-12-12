@@ -50,3 +50,9 @@ fi
 fqdn=$(az containerapp show -g "$RESOURCE_GROUP" -n "$app" --query properties.configuration.ingress.fqdn -o tsv)
 echo "$app is running $image"
 echo "MCP URL: https://$fqdn/mcp"
+
+echo "Checking that it answers a rent question"
+curl -sS --fail --max-time 60 --retry 10 --retry-delay 5 --retry-all-errors "https://$fqdn/mcp" \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_rent_trend","arguments":{"area":"Porirua City"}}}' \
+  | grep -o "Median agreed weekly rent in Porirua City"

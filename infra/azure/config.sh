@@ -9,6 +9,7 @@ STORAGE_ACCOUNT=stnzrental$SUFFIX
 LOG_WORKSPACE=log-nz-rental
 ENVIRONMENT=cae-nz-rental
 IDENTITY=id-nz-rental-pull
+DEPLOY_IDENTITY=id-nz-rental-deploy
 IMAGE_NAME=nz-rental
 DATA_CONTAINER=rent-data
 TAGS="project=nz-rental"
