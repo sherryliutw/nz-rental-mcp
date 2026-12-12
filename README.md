@@ -20,17 +20,37 @@ An [MCP](https://modelcontextprotocol.io) server that helps people moving to the
 
 ## Demo
 
-A suburb name that covers several statistical areas:
+These are answers from Claude, using the hosted server.
 
-![Asking about rent in Karori](docs/images/karori-rent.png)
+How rent has changed in a council area:
 
-A suburb with no data of its own falls back to its council area:
+![Asking how rents have changed in Porirua](docs/images/porirua-rent-trend.png)
 
-![Asking about rent in Te Aro](docs/images/te-aro-rent.png)
+When there are too few leases to report a figure, the answer says so and gives the nearest one it has:
+
+![Asking about the rent for a 2-bedroom flat in Karori](docs/images/karori-flat-rent.png)
 
 Schools, with enrolment zones and ERO review links:
 
-![Asking about primary schools in Karori](docs/images/karori-schools.png)
+![Asking which schools are in Thorndon](docs/images/thorndon-schools.png)
+
+## Try it in Claude
+
+There is nothing to install. You need a Claude account; the free plan allows one custom connector.
+
+1. Open [Connectors](https://claude.ai/customize/connectors) and choose **+ Add**, then **Add custom connector**.
+2. Paste this URL and continue:
+
+   ```
+   https://nz-rental-uat.calmdune-8d84348a.australiaeast.azurecontainerapps.io/mcp
+   ```
+
+3. Choose **No sign-in**, then **Add**.
+4. In a new chat, select **+**, then **Connectors**, and turn it on. Ask one of the questions above.
+
+The URL is for AI apps, so it shows an error in a web browser. The server stops when nobody is using it, so the first answer can take longer.
+
+It runs as a container on Azure Container Apps. The scripts that set it up and deploy it are in [infra/azure](infra/azure).
 
 ## Run it on your computer
 
