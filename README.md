@@ -2,6 +2,12 @@
 
 An [MCP](https://modelcontextprotocol.io) server that helps people moving to the Wellington region compare areas before they rent. Connect it to an AI assistant and ask questions in plain English. The answers come from official New Zealand government data.
 
+Claude answering three questions with the hosted server. Typing and waiting are sped up.
+
+![Screen recording of Claude answering questions about rent changes in Porirua, 2-bedroom flats in Karori, and schools and rent history in Thorndon](docs/images/demo.gif)
+
+When there is too little data to answer exactly, the answer says so and gives the nearest figure it has, as it does for Karori.
+
 ## What you can ask
 
 | Question | Tool |
@@ -17,22 +23,6 @@ An [MCP](https://modelcontextprotocol.io) server that helps people moving to the
 - **Suburbs** use quarterly data, which can be broken down by dwelling type and number of bedrooms. A name can match several statistical areas: "Karori" returns Karori East, North, Park and South.
 - If a suburb has no data of its own (for example Te Aro), the answer uses its council area and says so.
 - Places outside the Wellington region are not covered.
-
-## Demo
-
-These are answers from Claude, using the hosted server.
-
-How rent has changed in a council area:
-
-![Asking how rents have changed in Porirua](docs/images/porirua-rent-trend.png)
-
-When there are too few leases to report a figure, the answer says so and gives the nearest one it has:
-
-![Asking about the rent for a 2-bedroom flat in Karori](docs/images/karori-flat-rent.png)
-
-Schools, with enrolment zones and ERO review links:
-
-![Asking which schools are in Thorndon](docs/images/thorndon-schools.png)
 
 ## Try it in Claude
 
