@@ -6,7 +6,7 @@ Claude answering three questions with the hosted server.
 
 ![Screen recording of Claude answering questions about rent changes in Porirua, 2-bedroom flats in Karori, and schools and rent history in Thorndon](docs/images/demo.gif)
 
-When there is too little data to answer exactly, the answer says so and gives the nearest figure it has, as it does for Karori.
+When there is too little data to answer exactly, the answer says so and gives the nearest figure it has.
 
 ## What you can ask
 
