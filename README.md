@@ -2,7 +2,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server that helps people moving to the Wellington region compare areas before they rent. Connect it to an AI assistant and ask questions in plain English. The answers come from official New Zealand government data.
 
-Claude answering three questions with the hosted server. Typing and waiting are sped up.
+Claude answering three questions with the hosted server.
 
 ![Screen recording of Claude answering questions about rent changes in Porirua, 2-bedroom flats in Karori, and schools and rent history in Thorndon](docs/images/demo.gif)
 
